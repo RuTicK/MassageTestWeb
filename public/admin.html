@@ -4,74 +4,130 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#2b1a10">
 <title>หลังร้าน | ศาลาสุข</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Sarabun:wght@400;500;600&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css">
-<style>
-  body { background: var(--cream-2); }
-  .admin { padding: 2rem 0 4rem; }
-  .login { max-width: 380px; margin: 12vh auto; background: var(--cream); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--gold); display: grid; gap: .9rem; }
-  .login h2 { font-family: 'Mitr'; font-weight: 500; color: var(--brown-700); }
-  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-  .tab { font-family: 'Mitr'; padding: .5em 1.2em; border-radius: 999px; border: 1.5px solid var(--brown-600); background: transparent; color: var(--brown-700); cursor: pointer; font-size: 1rem; }
-  .tab.active { background: var(--brown-600); color: #fff; }
-  .toolbar { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
-  .toolbar input { width: auto; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
-  .stat { background: var(--cream); border-radius: 12px; padding: 1rem 1.2rem; border-left: 4px solid var(--gold); }
-  .stat b { display: block; font-family: 'Mitr'; font-size: 1.6rem; color: var(--brown-700); font-weight: 500; }
-  .card { background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
-  th, td { padding: .7rem .9rem; text-align: left; border-bottom: 1px solid #e6d6bf; white-space: nowrap; }
-  th { background: var(--brown-700); color: var(--cream); font-family: 'Mitr'; font-weight: 400; position: sticky; top: 0; }
-  td.note { white-space: normal; min-width: 160px; color: var(--muted); }
-  select.status { width: auto; padding: .3em .6em; font-size: .9rem; }
-  .s-pending { border-color: #d9a441; } .s-confirmed { border-color: #3d8b5a; } .s-completed { border-color: #6b6b6b; } .s-cancelled { border-color: #b3261e; }
-  .empty { padding: 2rem; text-align: center; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="/admin.css">
 </head>
 <body>
-<header class="nav"><div class="container nav-inner">
-  <a href="/" class="logo"><span class="logo-mark">❀</span> ศาลาสุข <small>หลังร้าน</small></a>
-  <button class="btn btn-outline" id="logoutBtn" hidden>ออกจากระบบ</button>
-</div></header>
 
 <form id="login" class="login">
-  <h2>เข้าสู่ระบบพนักงาน</h2>
+  <div class="login-logo">❀</div>
+  <h1>ศาลาสุข</h1>
+  <p>ระบบหลังร้านสำหรับพนักงาน</p>
   <input type="password" id="pw" placeholder="รหัสผ่าน" required autocomplete="current-password">
-  <p class="form-error" id="loginErr"></p>
+  <p class="err" id="loginErr"></p>
   <button class="btn btn-gold">เข้าสู่ระบบ</button>
+  <a href="/" class="back">← กลับหน้าเว็บไซต์</a>
 </form>
 
-<main class="container admin" id="app" hidden>
-  <div class="tabs">
-    <button class="tab active" data-tab="bookings">การจองคิว</button>
-    <button class="tab" data-tab="customers">ข้อมูลลูกค้า</button>
+<div id="app" class="layout" hidden>
+  <aside class="sidebar">
+    <a href="/" class="brand" target="_blank" rel="noopener"><span>❀</span> ศาลาสุข<small>หลังร้าน</small></a>
+    <nav class="menu">
+      <button data-view="dashboard" class="active"><i>◈</i><span>ภาพรวม</span></button>
+      <button data-view="schedule"><i>◷</i><span>ตารางคิว</span></button>
+      <button data-view="bookings"><i>☰</i><span>การจอง</span><b id="pendingBadge" hidden></b></button>
+      <button data-view="customers"><i>☺</i><span>ลูกค้า</span></button>
+      <button data-view="services"><i>✿</i><span>บริการ</span></button>
+    </nav>
+    <button class="logout" id="logoutBtn"><i>⎋</i><span>ออกจากระบบ</span></button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h1 id="viewTitle">ภาพรวม</h1>
+      <div class="topbar-right">
+        <span id="clock" class="clock"></span>
+        <button class="btn btn-gold" id="newBookingBtn">+ เพิ่มการจอง</button>
+      </div>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="view">
+      <div class="stats" id="stats"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>การจอง 7 วันข้างหน้า</h3>
+          <div class="bars" id="weekChart"></div>
+        </div>
+        <div class="panel">
+          <h3>บริการยอดนิยม <small>(30 วัน)</small></h3>
+          <div id="topServices"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>คิวถัดไปที่ต้องดูแล</h3>
+        <div id="nextList"></div>
+      </div>
+    </section>
+
+    <!-- Schedule -->
+    <section id="view-schedule" class="view" hidden>
+      <div class="toolbar">
+        <button class="btn btn-ghost" id="prevDay">‹</button>
+        <input type="date" id="schedDate">
+        <button class="btn btn-ghost" id="nextDay">›</button>
+        <button class="btn btn-ghost" id="todayBtn">วันนี้</button>
+        <span class="legend">
+          <i class="st-pending"></i>รอยืนยัน <i class="st-confirmed"></i>ยืนยันแล้ว <i class="st-completed"></i>ให้บริการแล้ว
+        </span>
+      </div>
+      <div class="panel timeline-wrap"><div class="timeline" id="timeline"></div></div>
+    </section>
+
+    <!-- Bookings -->
+    <section id="view-bookings" class="view" hidden>
+      <div class="toolbar">
+        <label>จาก <input type="date" id="bFrom"></label>
+        <label>ถึง <input type="date" id="bTo"></label>
+        <select id="bStatus">
+          <option value="">ทุกสถานะ</option>
+          <option value="pending">รอยืนยัน</option>
+          <option value="confirmed">ยืนยันแล้ว</option>
+          <option value="completed">ให้บริการแล้ว</option>
+          <option value="cancelled">ยกเลิก</option>
+        </select>
+        <input type="search" id="bQuery" placeholder="ค้นหาชื่อ / เบอร์ / เลขที่จอง">
+        <button class="btn btn-ghost" id="bExport">⬇ CSV</button>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>#</th><th>วันที่</th><th>เวลา</th><th>บริการ</th><th>ลูกค้า</th><th>โทร</th><th>ราคา</th><th>สถานะ</th><th></th></tr></thead>
+        <tbody id="bookingRows"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Customers -->
+    <section id="view-customers" class="view" hidden>
+      <div class="toolbar">
+        <input type="search" id="cQuery" placeholder="ค้นหาชื่อ / เบอร์ / LINE">
+        <button class="btn btn-ghost" id="cExport">⬇ CSV</button>
+        <span class="muted" id="cCount"></span>
+      </div>
+      <div class="panel table-wrap"><table>
+        <thead><tr><th>ชื่อ</th><th>โทร</th><th>LINE</th><th>อีเมล</th><th>มาแล้ว</th><th>ยอดใช้จ่าย</th><th>ล่าสุด</th><th></th></tr></thead>
+        <tbody id="customerRows"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Services -->
+    <section id="view-services" class="view" hidden>
+      <div class="toolbar"><button class="btn btn-gold" id="newServiceBtn">+ เพิ่มบริการ</button></div>
+      <div class="service-list" id="serviceList"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <header><h2 id="modalTitle"></h2><button class="x" data-close>×</button></header>
+    <div id="modalBody"></div>
   </div>
+</div>
+<div id="toast" class="toast"></div>
 
-  <section id="bookingsView">
-    <div class="toolbar">
-      <label>จาก <input type="date" id="from"></label>
-      <label>ถึง <input type="date" id="to"></label>
-      <button class="btn btn-gold" id="reload">แสดง</button>
-    </div>
-    <div class="stats" id="stats"></div>
-    <div class="card"><table>
-      <thead><tr><th>#</th><th>วันที่</th><th>เวลา</th><th>บริการ</th><th>ลูกค้า</th><th>โทร</th><th>LINE</th><th>หมายเหตุ</th><th>สถานะ</th></tr></thead>
-      <tbody id="bookingRows"></tbody>
-    </table></div>
-  </section>
-
-  <section id="customersView" hidden>
-    <div class="toolbar"><input type="search" id="q" placeholder="ค้นหาชื่อ / เบอร์โทร"></div>
-    <div class="card"><table>
-      <thead><tr><th>#</th><th>ชื่อ</th><th>โทร</th><th>อีเมล</th><th>LINE</th><th>จำนวนครั้ง</th><th>มาล่าสุด</th><th>ลงทะเบียน</th></tr></thead>
-      <tbody id="customerRows"></tbody>
-    </table></div>
-  </section>
-</main>
 <script src="/admin.js"></script>
 </body>
 </html>
