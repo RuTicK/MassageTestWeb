@@ -223,6 +223,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
 .lightbox { position: fixed; inset: 0; background: rgba(20, 12, 6, .9); display: grid; place-items: center; z-index: 120; padding: 2rem; animation: pop .3s ease; cursor: zoom-out; }
 .lightbox img { max-height: 88vh; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
 
+.service-card.reveal.in:hover { transform: translateY(-8px); transition-delay: 0s; transition-duration: .35s; }
+
 /* เวลา / modal */
 .slot { animation: slotIn .35s ease backwards; }
 .slot:hover { transform: translateY(-2px); }
