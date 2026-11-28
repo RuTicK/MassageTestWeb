@@ -3,6 +3,7 @@
   "cleanUrls": true,
   "functions": {
     "api/line.js": { "maxDuration": 60 },
-    "api/chat.js": { "maxDuration": 30 }
+    "api/chat.js": { "maxDuration": 30 },
+    "api/mcp.js": { "maxDuration": 30 }
   }
 }

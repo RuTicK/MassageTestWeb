@@ -14,6 +14,7 @@
 | `LINE_CHANNEL_SECRET` | Channel secret ของ LINE Messaging API |
 | `LINE_CHANNEL_ACCESS_TOKEN` | Channel access token (long-lived) |
 | `LINE_NOTIFY_USER_IDS` | (ไม่บังคับ) userId ของพนักงานที่รับแจ้งเตือนการจองใหม่ คั่นด้วย `,` (พิมพ์ `#myid` หา OA เพื่อดู userId) |
+| `MCP_TOKEN` | token สำหรับ MCP server วิเคราะห์ข้อมูล (`/api/mcp`) |
 | `SHOP_CAPACITY` | (ไม่บังคับ) จำนวนลูกค้าที่รับพร้อมกันได้ ค่าเริ่มต้น 3 |
 
 ## ปรับแก้ข้อมูลร้าน
@@ -33,3 +34,9 @@ vercel dev
 - ลูกค้าคุยกับบอทใน LINE เพื่อถามข้อมูล เช็กคิว จองคิว ดูคิว และยกเลิกคิวได้
 - พิมพ์ `เริ่มใหม่` เพื่อล้างบทสนทนา, `#myid` เพื่อดู LINE userId
 - เมื่อร้านเปลี่ยนสถานะการจองในหน้า admin ลูกค้าที่จองผ่าน LINE จะได้รับข้อความแจ้งอัตโนมัติ
+
+## MCP server (วิเคราะห์ข้อมูลหลังบ้าน)
+- Endpoint: `https://massage-test-web.vercel.app/api/mcp` (Streamable HTTP, อ่านอย่างเดียว)
+- ยืนยันตัวตนด้วย `Authorization: Bearer <MCP_TOKEN>` หรือ `?key=<MCP_TOKEN>`
+- เครื่องมือ: get_overview, revenue_trend, service_performance, peak_times, customer_insights, booking_sources, list_bookings, query_sql
+- Claude Code: `claude mcp add --transport http salasuk https://massage-test-web.vercel.app/api/mcp --header "Authorization: Bearer <MCP_TOKEN>"`
