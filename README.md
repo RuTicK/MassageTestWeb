@@ -10,6 +10,7 @@
 |---|---|
 | `DATABASE_URL` | connection string ของ Neon |
 | `ADMIN_PASSWORD` | รหัสผ่านเข้าหน้า `/admin` |
+| `OPENAI_API_KEY` | key ของ OpenAI สำหรับแชทบอท (gpt-4o-mini) |
 | `SHOP_CAPACITY` | (ไม่บังคับ) จำนวนลูกค้าที่รับพร้อมกันได้ ค่าเริ่มต้น 3 |
 
 ## ปรับแก้ข้อมูลร้าน
