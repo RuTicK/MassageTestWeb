@@ -1,0 +1,4 @@
+CREATE TABLE customers (id SERIAL PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE, email TEXT, line_id TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), updated_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE TABLE services (id SERIAL PRIMARY KEY, slug TEXT UNIQUE NOT NULL, name TEXT NOT NULL, description TEXT, duration_min INT NOT NULL, price INT NOT NULL, image TEXT, active BOOLEAN NOT NULL DEFAULT true, sort_order INT NOT NULL DEFAULT 0);
+CREATE TABLE bookings (id SERIAL PRIMARY KEY, customer_id INT NOT NULL REFERENCES customers(id), service_id INT NOT NULL REFERENCES services(id), booking_date DATE NOT NULL, start_time TIME NOT NULL, end_time TIME NOT NULL, note TEXT, status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','confirmed','completed','cancelled')), created_at TIMESTAMPTZ NOT NULL DEFAULT now());
+CREATE INDEX bookings_date_idx ON bookings (booking_date);

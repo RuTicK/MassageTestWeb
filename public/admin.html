@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หลังร้าน | ศาลาสุข</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Charm:wght@700&family=Sarabun:wght@400;500;600&family=Mitr:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: var(--cream-2); }
+  .admin { padding: 2rem 0 4rem; }
+  .login { max-width: 380px; margin: 12vh auto; background: var(--cream); padding: 2rem; border-radius: var(--radius); box-shadow: var(--shadow); border-top: 5px solid var(--gold); display: grid; gap: .9rem; }
+  .login h2 { font-family: 'Mitr'; font-weight: 500; color: var(--brown-700); }
+  .tabs { display: flex; gap: .5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { font-family: 'Mitr'; padding: .5em 1.2em; border-radius: 999px; border: 1.5px solid var(--brown-600); background: transparent; color: var(--brown-700); cursor: pointer; font-size: 1rem; }
+  .tab.active { background: var(--brown-600); color: #fff; }
+  .toolbar { display: flex; gap: .7rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .toolbar input { width: auto; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.2rem; }
+  .stat { background: var(--cream); border-radius: 12px; padding: 1rem 1.2rem; border-left: 4px solid var(--gold); }
+  .stat b { display: block; font-family: 'Mitr'; font-size: 1.6rem; color: var(--brown-700); font-weight: 500; }
+  .card { background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+  th, td { padding: .7rem .9rem; text-align: left; border-bottom: 1px solid #e6d6bf; white-space: nowrap; }
+  th { background: var(--brown-700); color: var(--cream); font-family: 'Mitr'; font-weight: 400; position: sticky; top: 0; }
+  td.note { white-space: normal; min-width: 160px; color: var(--muted); }
+  select.status { width: auto; padding: .3em .6em; font-size: .9rem; }
+  .s-pending { border-color: #d9a441; } .s-confirmed { border-color: #3d8b5a; } .s-completed { border-color: #6b6b6b; } .s-cancelled { border-color: #b3261e; }
+  .empty { padding: 2rem; text-align: center; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="nav"><div class="container nav-inner">
+  <a href="/" class="logo"><span class="logo-mark">❀</span> ศาลาสุข <small>หลังร้าน</small></a>
+  <button class="btn btn-outline" id="logoutBtn" hidden>ออกจากระบบ</button>
+</div></header>
+
+<form id="login" class="login">
+  <h2>เข้าสู่ระบบพนักงาน</h2>
+  <input type="password" id="pw" placeholder="รหัสผ่าน" required autocomplete="current-password">
+  <p class="form-error" id="loginErr"></p>
+  <button class="btn btn-gold">เข้าสู่ระบบ</button>
+</form>
+
+<main class="container admin" id="app" hidden>
+  <div class="tabs">
+    <button class="tab active" data-tab="bookings">การจองคิว</button>
+    <button class="tab" data-tab="customers">ข้อมูลลูกค้า</button>
+  </div>
+
+  <section id="bookingsView">
+    <div class="toolbar">
+      <label>จาก <input type="date" id="from"></label>
+      <label>ถึง <input type="date" id="to"></label>
+      <button class="btn btn-gold" id="reload">แสดง</button>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="card"><table>
+      <thead><tr><th>#</th><th>วันที่</th><th>เวลา</th><th>บริการ</th><th>ลูกค้า</th><th>โทร</th><th>LINE</th><th>หมายเหตุ</th><th>สถานะ</th></tr></thead>
+      <tbody id="bookingRows"></tbody>
+    </table></div>
+  </section>
+
+  <section id="customersView" hidden>
+    <div class="toolbar"><input type="search" id="q" placeholder="ค้นหาชื่อ / เบอร์โทร"></div>
+    <div class="card"><table>
+      <thead><tr><th>#</th><th>ชื่อ</th><th>โทร</th><th>อีเมล</th><th>LINE</th><th>จำนวนครั้ง</th><th>มาล่าสุด</th><th>ลงทะเบียน</th></tr></thead>
+      <tbody id="customerRows"></tbody>
+    </table></div>
+  </section>
+</main>
+<script src="/admin.js"></script>
+</body>
+</html>
