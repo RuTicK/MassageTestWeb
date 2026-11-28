@@ -4,6 +4,7 @@
   --text: #3a2a1e; --muted: #8a7462; --radius: 14px; --shadow: 0 8px 24px rgba(43, 26, 16, .10);
   --pending: #d9a441; --confirmed: #3d8b5a; --completed: #7d7d7d; --cancelled: #b3261e;
 }
+[hidden] { display: none !important; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Sarabun', sans-serif; color: var(--text); background: var(--cream-2); font-size: 15.5px; line-height: 1.6; }
 a { color: inherit; }
