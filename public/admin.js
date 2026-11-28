@@ -3,6 +3,7 @@ const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const baht = (n) => '฿' + Number(n || 0).toLocaleString('th-TH');
+const SRC = { web: '🌐 เว็บ', line: '💬 LINE', admin: '🏠 หน้าร้าน' };
 const STATUS = { pending: 'รอยืนยัน', confirmed: 'ยืนยันแล้ว', completed: 'ให้บริการแล้ว', cancelled: 'ยกเลิก' };
 const bkkDate = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(d);
 const addDays = (iso, n) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
@@ -195,7 +196,7 @@ async function loadBookings() {
       <td>${thDate(r.date, { weekday: 'short', day: 'numeric', month: 'short', year: '2-digit' })}</td>
       <td>${r.time}–${r.end_time}</td>
       <td>${esc(r.service)}</td>
-      <td><a href="#" data-customer="${r.customer_id}">${esc(r.name)}</a></td>
+      <td><a href="#" data-customer="${r.customer_id}">${esc(r.name)}</a>${r.has_line ? ' <span class="line-badge">LINE</span>' : ''} <span class="src" title="จองผ่าน">${SRC[r.source] || ''}</span></td>
       <td><a href="tel:${esc(r.phone)}">${esc(r.phone)}</a></td>
       <td class="num">${baht(r.price)}</td>
       <td><select class="status s-${r.status}" data-id="${r.id}">
@@ -220,7 +221,7 @@ function renderCustomers() {
   $('#cCount').textContent = `${list.length} คน`;
   $('#customerRows').innerHTML = list.length ? list.map((c) => `
     <tr class="clickable" data-customer="${c.id}">
-      <td><b>${esc(c.name)}</b>${c.notes ? ' <span title="' + esc(c.notes) + '">📝</span>' : ''}</td>
+      <td><b>${esc(c.name)}</b>${c.has_line ? ' <span class="line-badge" title="' + esc(c.line_display_name || '') + '">LINE</span>' : ''}${c.notes ? ' <span title="' + esc(c.notes) + '">📝</span>' : ''}</td>
       <td>${esc(c.phone)}</td><td>${esc(c.line_id || '-')}</td><td>${esc(c.email || '-')}</td>
       <td class="num">${c.visits} ครั้ง</td><td class="num">${baht(c.spent)}</td>
       <td>${c.last_visit ? thDate(c.last_visit) : '-'}</td>
@@ -234,7 +235,7 @@ $('#cExport').onclick = () => downloadCsv(`customers-${today()}.csv`,
 
 async function customerModal(id) {
   const c = await api('/api/admin/customers?id=' + id);
-  openModal(`ลูกค้า: ${esc(c.name)}`, `
+  openModal(`ลูกค้า: ${esc(c.name)}${c.has_line ? ' <span class="line-badge">LINE · ' + esc(c.line_display_name || '') + '</span>' : ''}`, `
     <form class="form" id="custForm">
       <label>ชื่อ-นามสกุล<input name="name" value="${esc(c.name)}" required></label>
       <label>เบอร์โทร<input name="phone" value="${esc(c.phone)}" required></label>
@@ -248,7 +249,7 @@ async function customerModal(id) {
     </form>
     <div class="history"><h4>ประวัติการใช้บริการ (${c.bookings.length})</h4>
       ${c.bookings.length ? `<table><thead><tr><th>วันที่</th><th>เวลา</th><th>บริการ</th><th>ราคา</th><th>สถานะ</th></tr></thead><tbody>
-        ${c.bookings.map((b) => `<tr class="clickable ${b.status}" data-edit="${b.id}"><td>${thDate(b.date)}</td><td>${b.time}</td><td>${esc(b.service)}</td><td>${baht(b.price)}</td><td><span class="badge st-${b.status}">${STATUS[b.status]}</span></td></tr>`).join('')}
+        ${c.bookings.map((b) => `<tr class="clickable ${b.status}" data-edit="${b.id}"><td>${thDate(b.date)}</td><td>${b.time}</td><td>${esc(b.service)}</td><td>${baht(b.price)}</td><td><span class="badge st-${b.status}">${STATUS[b.status]}</span> <span class="src">${SRC[b.source] || ''}</span></td></tr>`).join('')}
       </tbody></table>` : '<p class="muted">ยังไม่มีประวัติ</p>'}
     </div>`);
   $('#custForm').onsubmit = async (e) => {

@@ -7,10 +7,10 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET' && req.query.id) {
       const id = Number(req.query.id);
-      const [c] = await sql`SELECT id, name, phone, email, line_id, notes, created_at FROM customers WHERE id = ${id}`;
+      const [c] = await sql`SELECT id, name, phone, email, line_id, notes, created_at, line_display_name, (line_user_id IS NOT NULL) AS has_line FROM customers WHERE id = ${id}`;
       if (!c) throw new HttpError(404, 'ไม่พบลูกค้า');
       c.bookings = await sql`
-        SELECT b.id, b.booking_date::text AS date, to_char(b.start_time,'HH24:MI') AS time, b.status, b.note,
+        SELECT b.id, b.booking_date::text AS date, to_char(b.start_time,'HH24:MI') AS time, b.status, b.note, b.source,
                s.name AS service, s.price
         FROM bookings b JOIN services s ON s.id = b.service_id
         WHERE b.customer_id = ${id} ORDER BY b.booking_date DESC, b.start_time DESC`;
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
     }
     if (req.method === 'GET') {
       const rows = await sql`
-        SELECT c.id, c.name, c.phone, c.email, c.line_id, c.notes, c.created_at,
+        SELECT c.id, c.name, c.phone, c.email, c.line_id, c.notes, c.created_at, c.line_display_name, (c.line_user_id IS NOT NULL) AS has_line,
                COUNT(b.id) FILTER (WHERE b.status <> 'cancelled')::int AS visits,
                COALESCE(SUM(s.price) FILTER (WHERE b.status = 'completed'), 0)::int AS spent,
                MAX(b.booking_date) FILTER (WHERE b.status <> 'cancelled')::text AS last_visit

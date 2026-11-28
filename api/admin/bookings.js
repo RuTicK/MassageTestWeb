@@ -1,8 +1,25 @@
 import { sql, isAdmin, readJson, toMin, toTime, hasCapacity, SHOP } from '../../lib/db.js';
+import { push, text } from '../../lib/line.js';
 import { createBooking, sendError, HttpError, clean } from '../../lib/booking.js';
 
 const STATUSES = ['pending', 'confirmed', 'completed', 'cancelled'];
 const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+
+// แจ้งลูกค้าทาง LINE เมื่อร้านยืนยัน / ยกเลิก / เลื่อนคิว
+async function notifyCustomer(id, kind) {
+  const head = { confirmed: '✅ ร้านยืนยันการจองของคุณแล้วค่ะ', cancelled: '❌ การจองของคุณถูกยกเลิกค่ะ', changed: '🔄 ร้านได้ปรับเปลี่ยนรายละเอียดการจองของคุณค่ะ' }[kind];
+  if (!head) return;
+  try {
+    const [b] = await sql`
+      SELECT b.id, b.booking_date::text AS date, to_char(b.start_time,'HH24:MI') AS time, to_char(b.end_time,'HH24:MI') AS end_time,
+             s.name AS service, c.line_user_id, c.name
+      FROM bookings b JOIN services s ON s.id = b.service_id JOIN customers c ON c.id = b.customer_id WHERE b.id = ${id}`;
+    if (!b?.line_user_id) return;
+    const d = new Date(b.date + 'T00:00:00Z').toLocaleDateString('th-TH', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+    const tail = kind === 'cancelled' ? 'หากต้องการจองใหม่ พิมพ์ "จองคิว" ได้เลยค่ะ' : 'แล้วพบกันนะคะ 🙏';
+    await push(b.line_user_id, [text(`${head}\n\nเลขที่ #${b.id} · ${b.service}\n📅 ${d}\n⏰ ${b.time}–${b.end_time} น.\n\n${tail}`)]);
+  } catch (e) { console.error(e); }
+}
 
 export default async function handler(req, res) {
   if (!isAdmin(req)) return res.status(401).json({ error: 'รหัสผ่านไม่ถูกต้อง' });
@@ -17,7 +34,7 @@ export default async function handler(req, res) {
       const rows = await sql`
         SELECT b.id, b.booking_date::text AS date, to_char(b.start_time,'HH24:MI') AS time,
                to_char(b.end_time,'HH24:MI') AS end_time, b.status, b.note, b.created_at,
-               b.service_id, s.name AS service, s.price, b.customer_id, c.name, c.phone, c.email, c.line_id
+               b.service_id, b.source, s.name AS service, s.price, b.customer_id, c.name, c.phone, c.email, c.line_id, (c.line_user_id IS NOT NULL) AS has_line
         FROM bookings b JOIN services s ON s.id = b.service_id JOIN customers c ON c.id = b.customer_id
         WHERE b.booking_date BETWEEN ${from} AND ${to}
           AND (${status}::text IS NULL OR b.status = ${status})
@@ -48,6 +65,7 @@ export default async function handler(req, res) {
           if (!ok) throw new HttpError(409, 'ช่วงเวลานี้เต็มแล้ว ไม่สามารถเปิดการจองนี้ใหม่ได้');
         }
         await sql`UPDATE bookings SET status = ${body.status} WHERE id = ${id}`;
+        if (body.status !== cur.status) await notifyCustomer(id, body.status);
         return res.status(200).json({ ok: true });
       }
 
@@ -68,6 +86,7 @@ export default async function handler(req, res) {
         UPDATE bookings SET booking_date = ${date}, start_time = ${time}, end_time = ${toTime(end)},
           service_id = ${serviceId}, status = ${status}, note = ${note}
         WHERE id = ${id}`;
+      if (status !== cur.status || date !== cur.d || time !== cur.t) await notifyCustomer(id, status !== cur.status ? status : 'changed');
       return res.status(200).json({ ok: true });
     }
 
