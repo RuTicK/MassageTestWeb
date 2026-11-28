@@ -38,3 +38,4 @@
   .chat-fab { right: 16px; bottom: 16px; }
   .chat-tip { display: none; }
 }
+.chat-chips[hidden] { display: none; }
