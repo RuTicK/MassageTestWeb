@@ -38,7 +38,7 @@ export default async function handler(req, res) {
       FROM bookings b JOIN services s ON s.id = b.service_id JOIN customers c ON c.id = b.customer_id
       WHERE b.booking_date >= ${today} AND b.status IN ('pending','confirmed')
       ORDER BY b.booking_date, b.start_time LIMIT 8`;
-    res.status(200).json({ today, capacity: SHOP.capacity, open: SHOP.openMin, close: SHOP.closeMin, ...summary, customers, new_customers, week, top, next });
+    res.status(200).json({ todayDate: today, capacity: SHOP.capacity, open: SHOP.openMin, close: SHOP.closeMin, ...summary, customers, new_customers, week, top, next });
   } catch (e) {
     sendError(res, e);
   }

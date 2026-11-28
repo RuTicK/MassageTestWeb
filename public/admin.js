@@ -101,10 +101,10 @@ async function loadDashboard() {
 
   const max = Math.max(1, ...s.week.map((d) => d.bookings));
   $('#weekChart').innerHTML = s.week.map((d, i) => `
-    <div class="bar ${d.date === s.today ? 'today' : ''}" title="${baht(d.revenue)}">
+    <div class="bar ${d.date === s.todayDate ? 'today' : ''}" title="${baht(d.revenue)}">
       <b>${d.bookings}</b>
       <div style="height:${(d.bookings / max) * 75}%;animation-delay:${i * 0.06}s"></div>
-      <span>${d.date === s.today ? 'วันนี้' : thDate(d.date, { weekday: 'short', day: 'numeric' })}</span>
+      <span>${d.date === s.todayDate ? 'วันนี้' : thDate(d.date, { weekday: 'short', day: 'numeric' })}</span>
     </div>`).join('');
 
   const topMax = Math.max(1, ...s.top.map((t) => t.n));
@@ -115,7 +115,7 @@ async function loadDashboard() {
 
   $('#nextList').innerHTML = s.next.length ? s.next.map((b) => `
     <div class="next-item">
-      <div class="when">${b.time}<small>${b.date === s.today ? 'วันนี้' : thDate(b.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
+      <div class="when">${b.time}<small>${b.date === s.todayDate ? 'วันนี้' : thDate(b.date, { weekday: 'short', day: 'numeric', month: 'short' })}</small></div>
       <div><b>${esc(b.name)}</b> · <a href="tel:${esc(b.phone)}">${esc(b.phone)}</a><br><span class="muted">${esc(b.service)}</span></div>
       <div class="actions">
         ${b.status === 'pending' ? `<button class="btn btn-gold btn-sm" data-quick="${b.id}" data-st="confirmed">✓ ยืนยัน</button>` : '<span class="badge st-confirmed">ยืนยันแล้ว</span>'}
