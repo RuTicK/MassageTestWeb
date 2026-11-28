@@ -106,3 +106,93 @@ $('#bookingForm').addEventListener('submit', async (e) => {
 });
 
 loadServices();
+
+/* ================= Animations ================= */
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ดอกลีลาวดีร่วงใน hero
+(() => {
+  if (reduceMotion) return;
+  const box = document.createElement('div');
+  box.className = 'petals';
+  const n = window.innerWidth < 600 ? 8 : 16;
+  for (let i = 0; i < n; i++) {
+    const p = document.createElement('span');
+    p.className = 'petal';
+    p.textContent = Math.random() > .4 ? '✿' : '❀';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.setProperty('--size', 12 + Math.random() * 16 + 'px');
+    p.style.setProperty('--dur', 9 + Math.random() * 10 + 's');
+    p.style.setProperty('--delay', -Math.random() * 15 + 's');
+    p.style.setProperty('--drift', (Math.random() * 160 - 80) + 'px');
+    p.style.setProperty('--spin', (Math.random() > .5 ? 1 : -1) * (180 + Math.random() * 360) + 'deg');
+    box.appendChild(p);
+  }
+  document.querySelector('.hero').appendChild(box);
+  const hint = document.createElement('a');
+  hint.href = '#about'; hint.className = 'scroll-hint'; hint.textContent = 'เลื่อนลง';
+  document.querySelector('.hero').appendChild(hint);
+})();
+
+// Nav เปลี่ยนเมื่อเลื่อน
+const nav = document.querySelector('.nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), { passive: true });
+
+// เลื่อนแล้วโผล่
+const io = 'IntersectionObserver' in window && !reduceMotion
+  ? new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }), { threshold: .15, rootMargin: '0px 0px -40px 0px' })
+  : null;
+function reveal(el, cls = '', delay = 0) {
+  if (!el) return;
+  if (!io) return;
+  el.classList.add('reveal', ...cls.split(' ').filter(Boolean));
+  el.style.setProperty('--d', delay + 's');
+  io.observe(el);
+}
+document.querySelectorAll('.section-head').forEach((el) => reveal(el));
+reveal(document.querySelector('.about-img'), 'from-left');
+reveal(document.querySelector('.about-text'), 'from-right', .15);
+document.querySelectorAll('.features li').forEach((el, i) => reveal(el, '', .3 + i * .1));
+document.querySelectorAll('.gallery img').forEach((el, i) => reveal(el, 'zoom', i * .1));
+reveal(document.querySelector('.booking-info'), 'from-left');
+reveal(document.querySelector('.booking-form'), 'from-right', .15);
+document.querySelectorAll('.footer-grid > div').forEach((el, i) => reveal(el, '', i * .12));
+
+// การ์ดบริการ (โหลดทีหลัง)
+new MutationObserver(() => {
+  document.querySelectorAll('.service-card:not(.reveal)').forEach((el, i) => {
+    const img = el.querySelector('img');
+    if (img && !img.parentElement.classList.contains('img-wrap')) {
+      const w = document.createElement('div'); w.className = 'img-wrap'; img.replaceWith(w); w.appendChild(img);
+    }
+    reveal(el, '', (i % 3) * .12);
+  });
+}).observe(document.querySelector('#servicesGrid'), { childList: true });
+
+// เวลาว่างทยอยโผล่
+new MutationObserver(() => {
+  document.querySelectorAll('.slot').forEach((s, i) => (s.style.animationDelay = Math.min(i * 0.025, .6) + 's'));
+}).observe(document.querySelector('#slots'), { childList: true });
+
+// รูป about ขยับตามเมาส์เล็กน้อย
+const aboutImg = document.querySelector('.about-img');
+if (aboutImg && !reduceMotion && matchMedia('(hover: hover)').matches) {
+  const img = aboutImg.querySelector('img');
+  aboutImg.addEventListener('mousemove', (e) => {
+    const r = aboutImg.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    img.style.transform = `perspective(800px) rotateY(${x * 8}deg) rotateX(${-y * 8}deg) scale(1.02)`;
+  });
+  aboutImg.addEventListener('mouseleave', () => (img.style.transform = ''));
+}
+
+// Lightbox แกลเลอรี
+document.querySelectorAll('.gallery img').forEach((img) => img.addEventListener('click', () => {
+  const lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.innerHTML = `<img src="${img.src}" alt="${img.alt}">`;
+  lb.onclick = () => lb.remove();
+  document.body.appendChild(lb);
+}));

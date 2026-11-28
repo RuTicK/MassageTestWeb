@@ -147,3 +147,91 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--g
   .section { padding: 64px 0; }
   .services-grid { grid-template-columns: 1fr; }
 }
+
+/* ================= Animations ================= */
+@keyframes kenburns { from { transform: scale(1.03) translate(0, 0); } to { transform: scale(1.15) translate(-2%, -1%); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: none; } }
+@keyframes fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translate3d(var(--drift, 60px), 105vh, 0) rotate(var(--spin, 360deg)); opacity: 0; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes shimmer { 0% { left: -60%; } 60%, 100% { left: 130%; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.85) translateY(20px); } 100% { opacity: 1; transform: none; } }
+@keyframes glow { 0%, 100% { box-shadow: 0 4px 14px rgba(176, 131, 74, .35); } 50% { box-shadow: 0 4px 26px rgba(227, 196, 142, .75); } }
+@keyframes bounce { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 10px); } }
+@keyframes slotIn { from { opacity: 0; transform: translateY(8px) scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes checkPop { 0% { transform: scale(0) rotate(-45deg); } 70% { transform: scale(1.2) rotate(10deg); } 100% { transform: scale(1); } }
+
+.hero-bg { animation: kenburns 20s ease-in-out infinite alternate; }
+.hero-content > * { opacity: 0; animation: fadeUp 1s cubic-bezier(.2, .7, .2, 1) forwards; }
+.hero-content > :nth-child(1) { animation-delay: .2s; }
+.hero-content > :nth-child(2) { animation-delay: .45s; }
+.hero-content > :nth-child(3) { animation-delay: .7s; }
+.hero-content > :nth-child(4) { animation-delay: .95s; }
+.hero .btn-gold { animation: glow 3s ease-in-out 2s infinite; }
+
+/* ดอกลีลาวดีร่วง */
+.petals { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.petal { position: absolute; top: 0; font-size: var(--size, 18px); color: #fff7e6; text-shadow: 0 0 8px rgba(227, 196, 142, .8); animation: fall var(--dur, 12s) linear var(--delay, 0s) infinite; opacity: 0; }
+.hero-content { z-index: 2; }
+.scroll-hint { position: absolute; left: 50%; bottom: 24px; z-index: 2; color: var(--gold-light); font-size: .85rem; text-align: center; animation: bounce 2s ease-in-out infinite; font-family: 'Mitr', sans-serif; letter-spacing: .1em; }
+.scroll-hint::after { content: '⌄'; display: block; font-size: 1.4rem; line-height: .8; }
+
+/* Nav เมื่อเลื่อน */
+.nav { transition: background .3s, box-shadow .3s; }
+.nav.scrolled { background: rgba(43, 26, 16, .98); box-shadow: 0 6px 20px rgba(0, 0, 0, .25); }
+.nav-inner { transition: height .3s; }
+.nav.scrolled .nav-inner { height: 58px; }
+.nav-links a:not(.btn) { position: relative; }
+.nav-links a:not(.btn)::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px; background: var(--gold); transform: scaleX(0); transition: transform .3s; }
+.nav-links a:not(.btn):hover::after { transform: scaleX(1); }
+.logo-mark { display: inline-block; transition: transform .6s; }
+.logo:hover .logo-mark { transform: rotate(180deg); }
+
+/* ปุ่มมีแสงวิ่ง */
+.btn-gold { position: relative; overflow: hidden; }
+.btn-gold::after { content: ''; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent); transform: skewX(-20deg); animation: shimmer 4s ease-in-out infinite; }
+
+/* Divider หมุนช้าๆ */
+.divider span { display: inline-block; animation: spin 10s linear infinite; }
+
+/* เลื่อนแล้วโผล่ */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0s); }
+.reveal.from-left { transform: translateX(-50px); }
+.reveal.from-right { transform: translateX(50px); }
+.reveal.zoom { transform: scale(.92); }
+.reveal.in { opacity: 1; transform: none; }
+
+/* การ์ดบริการ */
+.service-card { position: relative; }
+.service-card .img-wrap { overflow: hidden; }
+.service-card img { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.service-card:hover img { transform: scale(1.1); }
+.service-card:hover { box-shadow: 0 18px 40px rgba(0, 0, 0, .35); border-color: var(--gold); }
+.service-card .price { transition: color .3s; }
+.service-card:hover .price { color: var(--gold); }
+
+/* รูปเกี่ยวกับเรา ลอยเบาๆ ตามเมาส์ */
+.about-img img { transition: transform .4s ease-out; }
+.features li { transition: transform .3s; }
+.features li:hover { transform: translateX(8px); }
+
+/* Gallery */
+.gallery img { cursor: zoom-in; }
+.lightbox { position: fixed; inset: 0; background: rgba(20, 12, 6, .9); display: grid; place-items: center; z-index: 120; padding: 2rem; animation: pop .3s ease; cursor: zoom-out; }
+.lightbox img { max-height: 88vh; border-radius: var(--radius); box-shadow: 0 20px 60px rgba(0, 0, 0, .5); }
+
+/* เวลา / modal */
+.slot { animation: slotIn .35s ease backwards; }
+.slot:hover { transform: translateY(-2px); }
+.slot.active { transform: scale(1.06); }
+.modal:not([hidden]) .modal-card { animation: pop .45s cubic-bezier(.2, .9, .3, 1.3); }
+.modal:not([hidden]) .modal-icon { animation: checkPop .6s .15s cubic-bezier(.2, .9, .3, 1.3) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .hero-content > *, .reveal { opacity: 1 !important; transform: none !important; }
+  .petals { display: none; }
+}
